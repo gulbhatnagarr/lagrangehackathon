@@ -1,31 +1,79 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-// Function to compute contribution of i-th point
-double lagrangeTerm(int idx, double X, vector<double>& pointsX, vector<double>& pointsY) {
-    double contribution = pointsY[idx];
-    for(int j=0;j<pointsX.size();j++){
-        if(j!=idx) contribution *= (X - pointsX[j]) / (pointsX[idx] - pointsX[j]);
+// Convert single character to integer
+int charToDigit(char c) {
+    if(c >= '0' && c <= '9') return c - '0';
+    if(c >= 'a' && c <= 'z') return c - 'a' + 10;
+    if(c >= 'A' && c <= 'Z') return c - 'A' + 10;
+    return 0;
+}
+
+// Multiply a big number string by small integer
+string multiply(string num, int base) {
+    string result = "";
+    int carry = 0;
+    for(int i = num.size()-1; i >= 0; i--) {
+        int prod = (num[i]-'0')*base + carry;
+        result.push_back((prod%10)+'0');
+        carry = prod/10;
     }
-    return contribution;
+    while(carry) {
+        result.push_back((carry%10)+'0');
+        carry /= 10;
+    }
+    reverse(result.begin(), result.end());
+    return result;
+}
+
+// Add small integer to big number string
+string add(string num, int value) {
+    string result = "";
+    int carry = value;
+    for(int i = num.size()-1; i >=0; i--) {
+        int sum = (num[i]-'0') + carry;
+        result.push_back((sum%10)+'0');
+        carry = sum/10;
+    }
+    while(carry) {
+        result.push_back((carry%10)+'0');
+        carry /= 10;
+    }
+    reverse(result.begin(), result.end());
+    return result;
+}
+
+// Convert number in any base to decimal as string
+string baseToDecimal(string value, int base) {
+    string decimal = "0";
+    for(char c : value) {
+        int digit = charToDigit(c);
+        decimal = multiply(decimal, base);
+        decimal = add(decimal, digit);
+    }
+    return decimal;
 }
 
 int main() {
-    int n;
-    cin >> n; // number of known points
-    vector<double> pointsX(n), pointsY(n);
-    for(int k=0;k<n;k++) cin >> pointsX[k] >> pointsY[k];
-    double X;
-    cin >> X; // point to interpolate
+    // Example input: you can change this array for any test case
+    vector<pair<int,string>> data = {
+        {6,"13444211440455345511"},
+        {15,"aed7015a346d63"},
+        {15,"6aeeb69631c227c"},
+        {16,"e1b5e05623d881f"},
+        {8,"316034514573652620673"},
+        {3,"2122212201122002221120200210011020220200"},
+        {3,"20120221122211000100210021102001201112121"},
+        {6,"20220554335330240002224253"},
+        {12,"45153788322a1255483"},
+        {7,"1101613130313526312514143"}
+    };
 
-    double finalY = 0;
-
-    for(int idx=0; idx<n; idx++){
-        double contribution = lagrangeTerm(idx, X, pointsX, pointsY);
-        cout << "Point " << idx << ": base x=" << pointsX[idx] 
-             << ", contribution=" << contribution << endl;
-        finalY += contribution;
+    // Convert and print decimal values
+    for(int i=0;i<data.size();i++){
+        string dec = baseToDecimal(data[i].second, data[i].first);
+        cout << dec << endl; // ready-to-copy format for Google Form
     }
 
-    cout << "Interpolated Y at X=" << X << " is " << finalY << endl;
+    return 0;
 }
